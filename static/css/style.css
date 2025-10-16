@@ -1,0 +1,398 @@
+/* 기본 색상 및 공통 스타일을 변수 없이 직접 지정 */
+* {
+  box-sizing: border-box;
+}
+html, body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: #0f1115;
+  color: #e8ecf1;
+  font: 15px/1.45 system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* 레이아웃 */
+.app {
+  display: flex;
+  flex-wrap: nowrap;
+  flex-direction: row;
+  gap: 20px;
+  max-width: 1100px;
+  margin: 24px auto;
+  padding: 0 16px;
+  height: calc(100vh - 48px);
+}
+.left {
+  flex: 2 1 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  height: 100%;
+}
+.right {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+}
+.card {
+  background: #171a21;
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+.card.pad {
+  padding: 18px;
+}
+.title {
+  font-weight: bold;
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+.stage {
+  background: #1e232d;
+  border-radius: 22px;
+  padding: 14px;
+}
+.stage .label {
+  font-weight: bold;
+  margin: 4px 0 10px 2px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.toggle-btn {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.toggle-btn.active {
+  background: #4878ff;
+  color: #ffffff;
+}
+.toggle-btn:not(.active) {
+  background: #2a2f3a;
+  color: #9aa3af;
+}
+.video-wrap {
+  background: #000;
+  border-radius: 16px;
+  overflow: hidden;
+}
+video {
+  width: 100%;
+  display: block;
+}
+
+/* 우측 패널 고정 */
+.rail {
+  position: sticky;
+  top: 16px;
+}
+
+/* 봇 카드 */
+.bot-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+}
+.bot {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #1e232d;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+}
+.thumb {
+  margin-top: 10px;
+  background: #1e232d;
+  border-radius: 16px;
+  padding: 8px;
+}
+.thumb .mini {
+  width: 100%;
+  border-radius: 12px;
+  display: block;
+}
+
+/* 채팅창 */
+.chat-list {
+  margin-top: 12px;
+  padding: 12px;
+  max-height: 50vh;
+  overflow: auto;
+}
+.msg {
+  display: flex;
+  margin: 8px 0;
+}
+.msg.left { justify-content: flex-start; }
+.msg.right { justify-content: flex-end; }
+
+/* 공통 말풍선 베이스 */
+.msg .bubble {
+  padding: 10px 12px;
+  max-width: 80%;
+}
+
+/* 오른쪽(내 메시지) 말풍선 */
+.msg.right .bubble {
+  background: #4878ff;
+  color: #ffffff;
+  border-radius: 14px 14px 4px 14px;
+}
+
+/* 왼쪽(상대/봇) 말풍선 */
+.msg.left .bubble {
+  background: #2a2f3a;
+  color: #e8ecf1;
+  border-radius: 14px 14px 14px 4px;
+}
+.chat-input {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.chat-input input {
+  flex: 1;
+  padding: 12px 14px;
+  border: 1px solid #2a2f3a;
+  border-radius: 12px;
+  background: #1e232d;
+  color: #e8ecf1;
+}
+.chat-input button {
+  padding: 12px 16px;
+  border: none;
+  border-radius: 12px;
+  background: #4878ff;
+  color: #ffffff;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.hint {
+  font-size: 12px;
+  color: #9aa3af;
+  margin-top: 6px;
+}
+
+/* Depth Map 관련 스타일 */
+.video-depth-container {
+  display: grid;
+  gap: 16px;
+}
+
+/* 데스크톱: 옆으로 배치 */
+@media (min-width: 900px) {
+  .video-depth-container {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* 태블릿/모바일: 아래로 배치 */
+@media (max-width: 899px) {
+  .video-depth-container {
+    grid-template-columns: 1fr;
+  }
+}
+
+.depth-card {
+  position: relative;
+}
+
+.depth-warning {
+  display: none;
+  font-size: 18px;
+  animation: pulse 1s infinite;
+}
+
+.depth-warning.active {
+  display: inline;
+}
+
+.depth-percent {
+  display: none;
+  margin-left: auto;
+  font-size: 12px;
+  color: #9aa3af;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.depth-info {
+  margin-top: 8px;
+  padding: 8px;
+  background: #1e232d;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #9aa3af;
+}
+
+.text {
+  padding: 14px;
+  line-height: 1.6;
+}
+
+/* 모바일: 세로 스택으로 변경 */
+@media (max-width: 640px) {
+  .app { flex-direction: column; height: auto; }
+  .left, .right { height: auto; }
+}
+
+/* 휴대폰 가로(landscape)에서는 화면을 꽉 채워 상단 좌/우 반반, 하단 텍스트 고정 */
+@media (orientation: landscape) {
+  html, body {
+    height: 100vh; /* fallback */
+    height: 100dvh; /* 모바일 주소창 변동 무시 */
+    width: 100vw;
+    overflow: hidden; /* 스크롤 차단 */
+  }
+  .app {
+    max-width: 100vw;
+    height: 100vh; /* fallback */
+    height: 100dvh; /* 화면 꽉 채우기 */
+    margin: 0;
+    padding: 0;
+  }
+  .left {
+    height: 100vh; /* fallback */
+    height: 100dvh;
+    gap: 10px; /* 요소 간 여유 확보 */
+  }
+  /* iOS/Safari에서 안전하게 전체 고정 높이 계산을 위해 CSS 변수 사용 */
+  :root { --bottomTextH: 72px; }
+  .video-depth-container {
+    grid-template-columns: 1fr 1fr; /* 화면이 작아도 가로로 강제 */
+    gap: 10px; /* 카드 간 여유 */
+    /* 하단 텍스트 고정 높이 + 하단 안전영역 + 상/하 간격 여유 반영 */
+    height: calc(100dvh - (var(--bottomTextH) + env(safe-area-inset-bottom)) - 14px);
+    min-height: 0; /* 자식이 넘치지 않도록 */
+  }
+  .card.pad { padding: 8px; }
+  .stage { padding: 10px; height: 100%; }
+  .stage .label { margin: 4px 0 12px 2px; }
+  .video-depth-container > .card { min-height: 0; }
+  .video-wrap { height: 100%; border-radius: 14px; }
+  video { height: 100%; object-fit: cover; }
+  #depthPlaceholder { height: 100%; aspect-ratio: auto; }
+  /* 하단 텍스트 영역 고정 높이로 스크롤 방지 */
+  .left > .stage:last-child {
+    flex: 0 0 calc(var(--bottomTextH) + env(safe-area-inset-bottom));
+    height: calc(var(--bottomTextH) + env(safe-area-inset-bottom));
+  }
+  .text {
+    padding: 12px; /* 텍스트 영역 여유 */
+    overflow: hidden; /* 내부 스크롤도 방지 */
+  }
+}
+
+/* iOS Safari(신규 뷰포트 유닛 지원 시) 최적화: 100svh 사용 */
+@supports (height: 100svh) {
+  @media (orientation: landscape) {
+    html, body { height: 100svh; }
+    .app { height: 100svh; }
+    .left { height: 100svh; }
+    .video-depth-container {
+      height: calc(100svh - (var(--bottomTextH) + env(safe-area-inset-bottom)) - 8px);
+    }
+  }
+}
+
+/* 모바일(세로/가로 공통)에서만 Depth 퍼센트 라벨 표시 */
+@media (max-width: 899px) {
+  .depth-percent { display: inline; }
+}
+
+/* 모바일 가로일 때 하단 통계 영역 숨김 (타이틀에만 퍼센트 표시) */
+@media (max-width: 899px) and (orientation: landscape) {
+  .depth-info { display: none !important; }
+}
+
+/* Depth 영역 상하 분할 스타일 */
+.depth-split-top, .depth-split-bottom {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.depth-split-top .video-wrap,
+.depth-split-bottom .video-wrap {
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.depth-split-top img,
+.depth-split-bottom img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+/* 가로 모드에서 각 분할 영역 높이 조정 */
+@media (orientation: landscape) {
+  .depth-card .stage {
+    height: 100%;
+  }
+  .depth-split-top, .depth-split-bottom {
+    flex: 1 1 0;
+    overflow: hidden;
+  }
+  .depth-split-top .video-wrap,
+  .depth-split-bottom .video-wrap {
+    height: 100%;
+  }
+  .depth-split-top img,
+  .depth-split-bottom img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
+}
+
+/* 경고 알림 스타일 */
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  margin-top: 6px;
+}
+.alert-danger {
+  background: rgba(255, 77, 77, 0.18);
+  border: 1px solid rgba(255, 77, 77, 0.5);
+}
+.alert-icon {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: rgba(255, 77, 77, 0.25);
+  color: #ffb4b4;
+  font-weight: 700;
+  font-size: 14px;
+}
+.alert-text {
+  display: block;
+  color: #ffd6d6;
+}

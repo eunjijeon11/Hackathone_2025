@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>보호자 · 실시간 모니터링 데모</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="app">
+    <!-- 메인: 일반/뎁스 2개 영상 + 하단 경고 -->
+    <div class="left">
+      <div class="video-depth-container">
+        <div class="card pad">
+          <div class="stage">
+            <div class="label">
+              일반
+              <div style="display:flex; gap:6px; align-items:center;">
+                <button id="toggleAnalysis" class="toggle-btn active">자동 분석 ON</button>
+                <button id="switchCamera" class="toggle-btn">카메라 전환</button>
+              </div>
+            </div>
+            <div class="video-wrap"><video id="video" autoplay playsinline muted></video></div>
+          </div>
+        </div>
+        
+        <!-- Depth Map + Grounding 표시 영역 (상하 분할) -->
+        <div class="card pad depth-card">
+          <div class="stage" style="display: flex; flex-direction: column; gap: 10px;">
+            <div class="label">
+              Depth Map
+              <span id="depthWarning" class="depth-warning">⚠️</span>
+              <span id="depthPercent" class="depth-percent"></span>
+            </div>
+            
+            <!-- 상단: Depth Map -->
+            <div class="depth-split-top">
+              <div class="video-wrap">
+                <img id="depthImage" src="" alt="Depth Map" style="display: none; border-radius: 12px;">
+                <div id="depthPlaceholder" style="width: 100%; aspect-ratio: 16/9; display: grid; place-items: center; background: #000; border-radius: 12px; color: #666;">
+                  Depth 분석 대기 중...
+                </div>
+              </div>
+              <div class="depth-info">
+                <span id="depthStats"></span>
+              </div>
+            </div>
+            
+            <!-- 하단: Grounding Image -->
+            <div class="depth-split-bottom">
+              <div class="video-wrap">
+                <img id="groundingImage" src="" alt="Grounding" style="display: none; border-radius: 12px;">
+                <div id="groundingPlaceholder" style="width: 100%; aspect-ratio: 16/9; display: grid; place-items: center; background: #000; border-radius: 12px; color: #666; font-size: 12px;">
+                  Grounding 대기 중...
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="stage">
+        <div class="text">
+          <div id="statusAlert" class="alert" style="display:none">
+            <div class="alert-icon">⚠</div>
+            <span class="alert-text" id="statusText">현재는 아무런 문제가 없어요!</span>
+          </div>
+          <div id="statusPlain">현재는 아무런 문제가 없어요!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

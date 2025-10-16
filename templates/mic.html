@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>마이크 · 원격 녹음</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    .mic-wrap { display:flex; flex-direction:column; gap:16px; max-width:680px; margin:24px auto; padding:0 16px; }
+    .mic-card { background:#171a21; border-radius:18px; padding:18px; }
+    .mic-btn { padding:14px 18px; border:none; border-radius:12px; font-weight:bold; cursor:pointer; }
+    .mic-btn.rec { background:#ff6464; color:#fff; }
+    .mic-btn.idle { background:#4878ff; color:#fff; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+    .area { background:#1e232d; border-radius:12px; padding:12px; white-space:pre-wrap; min-height:64px; }
+  </style>
+</head>
+<body>
+  <div class="mic-wrap">
+    <div class="mic-card">
+      <div class="stage">
+        <div class="label">
+          마이크 세션
+          <span id="recState" class="hint">대기 중</span>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button id="micToggle" class="mic-btn idle">녹음 시작</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mic-card">
+      <div class="stage">
+        <div class="label">음성 → 텍스트(STT)</div>
+        <div id="sttText" class="area mono"></div>
+      </div>
+    </div>
+
+    <div class="mic-card">
+      <div class="stage">
+        <div class="label">
+          Qwen 응답
+          <button id="playBtn" class="toggle-btn" style="display:none; padding:6px 12px; font-size:13px;">▶ 재생</button>
+        </div>
+        <div id="answerText" class="area"></div>
+      </div>
+    </div>
+
+    <p class="hint">카메라 기기에서 `/camera` 페이지를 열어두면 최신 프레임이 자동으로 서버에 저장됩니다.</p>
+  </div>
+
+  <script>
+    let mediaRecorder = null;
+    let chunks = [];
+    let stream = null;
+    const $btn = document.getElementById('micToggle');
+    const $state = document.getElementById('recState');
+    const $stt = document.getElementById('sttText');
+    const $ans = document.getElementById('answerText');
+    const $playBtn = document.getElementById('playBtn');
+
+    // 현재 응답 텍스트 저장
+    let currentAnswerText = '';
+    let currentAudioDataUrl = '';
+    
+    // iOS 호환 Audio 엘리먼트 (DOM에 추가)
+    let ttsAudio = document.createElement('audio');
+    ttsAudio.preload = 'auto';
+    document.body.appendChild(ttsAudio);
+    
+    // 서버 TTS 재생 유틸
+    async function playTtsFromServer(text) {
+      if (!text) return;
+      try {
+        $playBtn.textContent = '로딩 중...';
+        $playBtn.disabled = true;
+        
+        const resp = await fetch('/tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: text, voice: 'alloy', format: 'mp3' })
+        }).then(r => r.json());
+
+        if (resp && resp.ok && resp.audio_base64) {
+          // 이전 재생 중지
+          ttsAudio.pause();
+          ttsAudio.currentTime = 0;
+          
+          // iOS 호환: data URL 직접 설정
+          ttsAudio.src = resp.audio_base64;
+          ttsAudio.load(); // 명시적 로드
+          
+          // 이벤트 리스너 재등록
+          ttsAudio.onended = () => {
+            $playBtn.textContent = '▶ 재생';
+            $playBtn.disabled = false;
+          };
+          
+          ttsAudio.onerror = (e) => {
+            console.error('Audio 재생 오류:', e);
+            $playBtn.textContent = '▶ 재생';
+            $playBtn.disabled = false;
+            speakKo(text);
+          };
+          
+          // iOS 호환: play() 호출
+          try {
+            await ttsAudio.play();
+            $playBtn.textContent = '⏸ 재생 중...';
+          } catch (playErr) {
+            console.error('play() 실패:', playErr);
+            $playBtn.textContent = '▶ 재생';
+            $playBtn.disabled = false;
+            speakKo(text);
+          }
+          return;
+        }
+        // 실패 시 브라우저 TTS로 폴백
+        $playBtn.textContent = '▶ 재생';
+        $playBtn.disabled = false;
+        speakKo(text);
+      } catch (e) {
+        // 네트워크/서버 오류 시 폴백
+        console.error('TTS 요청 오류:', e);
+        $playBtn.textContent = '▶ 재생';
+        $playBtn.disabled = false;
+        speakKo(text);
+      }
+    }
+
+    // TTS: 한국어 음성 합성
+    let koVoice = null;
+
+    function pickKoVoice() {
+      try {
+        const voices = window.speechSynthesis?.getVoices?.() || [];
+        koVoice = voices.find(v =>
+          (v.lang && v.lang.toLowerCase().startsWith('ko')) ||
+          (v.name && /korean|ko[-_]/i.test(v.name))
+        ) || null;
+      } catch {}
+    }
+
+    try {
+      window.speechSynthesis?.addEventListener('voiceschanged', pickKoVoice);
+      pickKoVoice();
+    } catch {}
+
+    function speakKo(text) {
+      if (!text) return;
+      if (!('speechSynthesis' in window)) {
+        console.warn('speechSynthesis 미지원 브라우저');
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'ko-KR';
+        if (koVoice) utter.voice = koVoice;
+        utter.rate = 1.0;
+        utter.pitch = 1.0;
+        utter.volume = 1.0;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        console.warn('TTS 오류:', e);
+      }
+    }
+
+    function setState(rec) {
+      if (rec) {
+        $btn.textContent = '녹음 종료';
+        $btn.classList.remove('idle'); $btn.classList.add('rec');
+        $state.textContent = '녹음 중…';
+      } else {
+        $btn.textContent = '녹음 시작';
+        $btn.classList.remove('rec'); $btn.classList.add('idle');
+        $state.textContent = '대기 중';
+      }
+    }
+
+    async function startRec() {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : 'audio/webm';
+        mediaRecorder = new MediaRecorder(stream, { mimeType: mime });
+        chunks = [];
+        mediaRecorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+        mediaRecorder.onstop = onStop;
+        mediaRecorder.start();
+        setState(true);
+      } catch (e) {
+        alert('마이크 권한이 필요합니다: ' + (e.message || e.name));
+      }
+    }
+
+    async function stopRec() {
+      try {
+        mediaRecorder?.stop();
+      } catch {}
+      try {
+        stream?.getTracks()?.forEach(t=>t.stop());
+      } catch {}
+      setState(false);
+    }
+
+    async function onStop() {
+      try {
+        const blob = new Blob(chunks, { type: chunks[0]?.type || 'audio/webm' });
+
+        // 1) STT
+        $stt.textContent = 'STT 변환 중…';
+        const fd = new FormData();
+        fd.append('audio', blob, 'recording.webm');
+        const sttResp = await fetch('/stt', { method: 'POST', body: fd }).then(r=>r.json());
+        if (!sttResp.ok) {
+          $stt.textContent = 'STT 실패: ' + (sttResp.message || '알 수 없는 오류');
+          return;
+        }
+        const text = sttResp.text || '';
+        $stt.textContent = text || '(인식된 텍스트 없음)';
+
+        // 2) QA (최근 카메라 프레임 + STT 텍스트)
+        $ans.textContent = 'Qwen 분석 중…';
+        $playBtn.style.display = 'none';
+        
+        const qaResp = await fetch('/qa', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ question: text })
+        }).then(r=>r.json());
+
+        if (!qaResp.ok) {
+          $ans.textContent = 'QA 실패: ' + (qaResp.message || '알 수 없는 오류');
+          return;
+        }
+        
+        // final_output 파싱된 텍스트 표시
+        currentAnswerText = qaResp.answer || '(응답 없음)';
+        $ans.textContent = currentAnswerText;
+        
+        // 재생 버튼 표시
+        $playBtn.style.display = 'inline-block';
+        $playBtn.textContent = '▶ 재생';
+        $playBtn.disabled = false;
+      } catch (e) {
+        $ans.textContent = '처리 중 오류: ' + (e.message || e.name);
+      }
+    }
+
+    $btn.addEventListener('click', async () => {
+      // 모바일 자동재생 정책 대응: 사용자 제스처 시 오디오 해제 (TTS 재생용)
+      try { new Audio().play().catch(()=>{}); } catch {}
+      if (!mediaRecorder || mediaRecorder.state === 'inactive') {
+        startRec();
+      } else {
+        stopRec();
+      }
+    });
+
+    // 재생 버튼 클릭 이벤트
+    $playBtn.addEventListener('click', async () => {
+      if (currentAnswerText) {
+        await playTtsFromServer(currentAnswerText);
+      }
+    });
+  </script>
+</body>
+</html>

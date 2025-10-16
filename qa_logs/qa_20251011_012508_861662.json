@@ -1,0 +1,24 @@
+{
+  "timestamp": "20251011_012508_861662",
+  "datetime": "2025-10-11T01:25:08.861684",
+  "question": "나 저기 앞에 발표하러 가고 싶은데 어떻게 가면 될까?",
+  "raw_answer": "{\n  \"task\": \"navigation\",\n  \"anomalies\": [\n    {\n      \"type\": \"obstacle\",\n      \"dir\": \"앞\",\n      \"dist_m\": 2.5\n    }\n  ],\n  \"action\": \"왼쪽으로 우회하세요\",\n  \"safety_reason\": \"이동 경로 중앙에 큰 상자가 있어 넘어질 위험이 있습니다\",\n  \"nav_reason\": \"왼쪽으로 우회하면 안전한 통로를 확보할 수 있습니다\",\n  \"found_text\": [],\n  \"targets\": [],\n  \"final_output\": \"전방에 큰 상자가 있어 넘어질 위험이 있습니다. 왼쪽으로 우회하여 이동하세요. 안전한 통로를 확보하고 발표장으로 가세요.\"\n}",
+  "parsed_json": {
+    "task": "navigation",
+    "anomalies": [
+      {
+        "type": "obstacle",
+        "dir": "앞",
+        "dist_m": 2.5
+      }
+    ],
+    "action": "왼쪽으로 우회하세요",
+    "safety_reason": "이동 경로 중앙에 큰 상자가 있어 넘어질 위험이 있습니다",
+    "nav_reason": "왼쪽으로 우회하면 안전한 통로를 확보할 수 있습니다",
+    "found_text": [],
+    "targets": [],
+    "final_output": "전방에 큰 상자가 있어 넘어질 위험이 있습니다. 왼쪽으로 우회하여 이동하세요. 안전한 통로를 확보하고 발표장으로 가세요."
+  },
+  "final_output": "전방에 큰 상자가 있어 넘어질 위험이 있습니다. 왼쪽으로 우회하여 이동하세요. 안전한 통로를 확보하고 발표장으로 가세요.",
+  "model": "qwen/qwen3-vl-30b-a3b-instruct"
+}

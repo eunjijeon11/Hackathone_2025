@@ -1,0 +1,24 @@
+{
+  "timestamp": "20251011_015316_561465",
+  "datetime": "2025-10-11T01:53:16.561496",
+  "question": "이 장면에서 좀 위험할 것 같은 부분이 뭐야?",
+  "raw_answer": "{\n  \"task\": \"general\",\n  \"anomalies\": [\n    {\n      \"type\": \"obstacle\",\n      \"dir\": \"앞\",\n      \"dist_m\": 1.2\n    }\n  ],\n  \"action\": \"앞을 조심하세요\",\n  \"safety_reason\": \"사용자 앞에 사람이 서 있어 충돌 위험이 있습니다\",\n  \"nav_reason\": \"\",\n  \"found_text\": [],\n  \"targets\": [],\n  \"final_output\": \"전방에 사람이 서 있어 충돌 위험이 있습니다. 조심해서 이동하세요. 주변을 둘러보며 안전한 경로를 찾으세요.\"\n}",
+  "parsed_json": {
+    "task": "general",
+    "anomalies": [
+      {
+        "type": "obstacle",
+        "dir": "앞",
+        "dist_m": 1.2
+      }
+    ],
+    "action": "앞을 조심하세요",
+    "safety_reason": "사용자 앞에 사람이 서 있어 충돌 위험이 있습니다",
+    "nav_reason": "",
+    "found_text": [],
+    "targets": [],
+    "final_output": "전방에 사람이 서 있어 충돌 위험이 있습니다. 조심해서 이동하세요. 주변을 둘러보며 안전한 경로를 찾으세요."
+  },
+  "final_output": "전방에 사람이 서 있어 충돌 위험이 있습니다. 조심해서 이동하세요. 주변을 둘러보며 안전한 경로를 찾으세요.",
+  "model": "qwen/qwen3-vl-30b-a3b-instruct"
+}

@@ -1,0 +1,29 @@
+{
+  "timestamp": "20251011_012619_159561",
+  "datetime": "2025-10-11T01:26:19.159583",
+  "question": "혹시 앞에 어떤 게 있는지 설명해 줄 수 있을까?",
+  "raw_answer": "{\n  \"task\": \"general\",\n  \"anomalies\": [\n    {\n      \"type\": \"obstacle\",\n      \"dir\": \"앞\",\n      \"dist_m\": 1.2\n    },\n    {\n      \"type\": \"wet_floor\",\n      \"dir\": \"앞\",\n      \"dist_m\": 1.2\n    }\n  ],\n  \"action\": \"앞으로 조심히 이동하세요\",\n  \"safety_reason\": \"앞쪽 바닥에 사람이 엎드려 있고, 그 주변이 젖어 미끄러질 위험이 있습니다.\",\n  \"nav_reason\": \"\",\n  \"found_text\": [],\n  \"targets\": [],\n  \"final_output\": \"전방에 사람이 바닥에 엎드려 있고, 그 주변 바닥이 젖어 미끄러질 수 있습니다. 앞쪽으로 조심히 이동하세요.\"\n}",
+  "parsed_json": {
+    "task": "general",
+    "anomalies": [
+      {
+        "type": "obstacle",
+        "dir": "앞",
+        "dist_m": 1.2
+      },
+      {
+        "type": "wet_floor",
+        "dir": "앞",
+        "dist_m": 1.2
+      }
+    ],
+    "action": "앞으로 조심히 이동하세요",
+    "safety_reason": "앞쪽 바닥에 사람이 엎드려 있고, 그 주변이 젖어 미끄러질 위험이 있습니다.",
+    "nav_reason": "",
+    "found_text": [],
+    "targets": [],
+    "final_output": "전방에 사람이 바닥에 엎드려 있고, 그 주변 바닥이 젖어 미끄러질 수 있습니다. 앞쪽으로 조심히 이동하세요."
+  },
+  "final_output": "전방에 사람이 바닥에 엎드려 있고, 그 주변 바닥이 젖어 미끄러질 수 있습니다. 앞쪽으로 조심히 이동하세요.",
+  "model": "qwen/qwen3-vl-30b-a3b-instruct"
+}

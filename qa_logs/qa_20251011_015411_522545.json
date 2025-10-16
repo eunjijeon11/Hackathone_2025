@@ -1,0 +1,24 @@
+{
+  "timestamp": "20251011_015411_522545",
+  "datetime": "2025-10-11T01:54:11.522578",
+  "question": "이 장면에서 좀 위험할 것 같은 부분이 뭐야?",
+  "raw_answer": "{\n  \"task\": \"general\",\n  \"anomalies\": [\n    {\n      \"type\": \"obstacle\",\n      \"dir\": \"앞\",\n      \"dist_m\": 0.8\n    }\n  ],\n  \"action\": \"앞을 조심하세요\",\n  \"safety_reason\": \"사용자 앞에 오렌지색 물체가 높이 들려 있어 충돌 위험이 있습니다.\",\n  \"nav_reason\": \"\",\n  \"found_text\": [],\n  \"targets\": [],\n  \"final_output\": \"전방에 오렌지색 물체가 높이 들려 있어 충돌 위험이 있습니다. 앞을 조심하고, 이동 경로를 조심스럽게 확인하세요.\"\n}",
+  "parsed_json": {
+    "task": "general",
+    "anomalies": [
+      {
+        "type": "obstacle",
+        "dir": "앞",
+        "dist_m": 0.8
+      }
+    ],
+    "action": "앞을 조심하세요",
+    "safety_reason": "사용자 앞에 오렌지색 물체가 높이 들려 있어 충돌 위험이 있습니다.",
+    "nav_reason": "",
+    "found_text": [],
+    "targets": [],
+    "final_output": "전방에 오렌지색 물체가 높이 들려 있어 충돌 위험이 있습니다. 앞을 조심하고, 이동 경로를 조심스럽게 확인하세요."
+  },
+  "final_output": "전방에 오렌지색 물체가 높이 들려 있어 충돌 위험이 있습니다. 앞을 조심하고, 이동 경로를 조심스럽게 확인하세요.",
+  "model": "qwen/qwen3-vl-30b-a3b-instruct"
+}
